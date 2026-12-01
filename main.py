@@ -110,16 +110,19 @@ def main():
         # "KONSTNÄR (1900-1980). Titel, teknik." -> konstnär + resten
         m = re.match(r"^(.*?(?:\w{3,}|\)))\.\s+(.+)$", it["title"])
         head, rest = m.groups() if m else (it["title"], "")
+        listing_url = it["url"].replace("/en/", "/sv/")
+        listing_id = html.escape(str(it.get("id") or listing_url))
         cards.append(
-            f'<a class="{card_class}" data-o="{orientation(a, b)}" data-t="{html.escape(thumb)}"'
+            f'<article class="{card_class}" data-id="{listing_id}" data-o="{orientation(a, b)}" data-t="{html.escape(thumb)}"'
             f' data-area="{a * b}" data-short="{short}" data-end="{end.timestamp()}"'
-            f' href="{html.escape(it["url"].replace("/en/", "/sv/"))}" target="_blank">'
+            f'><a class="listing" href="{html.escape(listing_url)}" target="_blank" rel="noopener">'
             f'<div class="img"><img loading="lazy" src="{html.escape(img)}">'
             f"<em>{long_:g} × {short:g} cm</em></div>"
             f'<div class="t"><b>{html.escape(head)}</b><span>{html.escape(rest)}</span></div>'
             f"<dl><div><dt>{price_label}</dt><dd>{price}</dd></div>"
             f"<div><dt>Värdering</dt><dd>{money(it['estimate'], cur)}</dd></div></dl>"
             f'<small><span>{html.escape(it["house"])}</span><time datetime="{end.isoformat()}">{end_label}</time></small></a>'
+            '<button type="button" class="favorite" aria-label="Favorit" aria-pressed="false">♡</button></article>'
         )
 
     site_url = "https://bumling.github.io/stora-tavlor/"
@@ -129,6 +132,7 @@ def main():
         "Filtrera efter format och sortera efter storlek eller sluttid."
     )
 
+    favorites_script = (Path(__file__).resolve().parent / "public" / "favorites.js").read_text(encoding="utf-8")
     Path(args.out).write_text(
         f"""<!doctype html>
 <html lang="sv">
@@ -159,6 +163,18 @@ body{{font:14px system-ui;margin:16px;background:#f4f2ee;color:#222}}
 .g{{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}}
 .g{{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}}
 .c{{background:#fff;border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;box-shadow:0 1px 3px #0002;transition:box-shadow .15s}}
+.c{{position:relative}}
+.listing{{display:flex;flex-direction:column;flex:1;text-decoration:none;color:inherit}}
+.favorite{{position:absolute;top:8px;right:8px;width:40px;height:40px;padding:0;font-size:23px;background:#fff;color:#222}}
+.favorite[aria-pressed=true]{{color:#a62339;border-color:#a62339}}
+#favorites{{width:min(620px,calc(100% - 48px));max-height:80vh;border:0;border-radius:12px;padding:16px}}
+#favorites::backdrop{{background:#0007}}
+#favorites header{{display:flex;justify-content:space-between;align-items:center;gap:12px}}
+#saved-list{{padding:0;list-style:none}}
+#saved-list li{{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #ddd}}
+#saved-list li div{{flex:1;min-width:0;overflow-wrap:anywhere}}
+#saved-list img{{width:56px;height:56px;object-fit:contain;background:#f4f2ee}}
+#saved-list p{{margin:4px 0 0}}
 .c:hover{{box-shadow:0 4px 14px #0003}}
 .img{{position:relative;background:#e9e6e0}}
 .img img{{display:block;width:100%;height:230px;object-fit:contain}}
@@ -187,6 +203,12 @@ body[data-f=p] .c:not([data-o=p]),body[data-f=l] .c:not([data-o=l]),body[data-f=
 <body>
 <h1>{len(hits)} tavlor med kortsida ≥ {args.min:g} cm</h1>
 <p>{len(items)} objekt genomsökta, {no_dims} saknade läsbara mått. Måtten kan avse ramen.</p>
+<button type="button" id="open-favorites">Favoriter</button>
+<dialog id="favorites" aria-labelledby="favorites-title">
+<header><h2 id="favorites-title">Favoriter</h2><form method="dialog"><button>Stäng</button></form></header>
+<ul id="saved-list"></ul>
+</dialog>
+<p id="favorite-status" role="status"></p>
 <p id="f"><button data-f="">Alla</button> <button data-f="p">Stående</button>
 <button data-f="l">Liggande</button> <button data-f="s">Kvadratiska</button></p>
 <label for="sort">Sortera efter
@@ -230,6 +252,7 @@ cards.forEach(c=>{{
   i.src=c.dataset.t;
 }});
 </script>
+<script>{favorites_script}</script>
 </body>
 </html>""",
         encoding="utf-8",
