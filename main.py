@@ -122,8 +122,38 @@ def main():
             f'<small><span>{html.escape(it["house"])}</span><time datetime="{end.isoformat()}">{end_label}</time></small></a>'
         )
 
+    site_url = "https://bumling.github.io/stora-tavlor/"
+    page_title = "Stora tavlor – hitta stora målningar på Auctionet"
+    description = (
+        f"Hitta stora tavlor på Auctionet med en kortsida på minst {args.min:g} cm. "
+        "Filtrera efter format och sortera efter storlek eller sluttid."
+    )
+
     Path(args.out).write_text(
-        f"""<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Stora tavlor</title>
+        f"""<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{page_title}</title>
+<meta name="description" content="{description}">
+<link rel="canonical" href="{site_url}">
+<link rel="icon" href="{site_url}favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="{site_url}favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="{site_url}apple-touch-icon.png">
+<meta name="theme-color" content="#f4f2ee">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="sv_SE">
+<meta property="og:site_name" content="Stora tavlor">
+<meta property="og:title" content="{page_title}">
+<meta property="og:description" content="{description}">
+<meta property="og:url" content="{site_url}">
+<meta property="og:image" content="{site_url}share.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Stora tavlor – stora målningar på Auctionet">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 body{{font:14px system-ui;margin:16px;background:#f4f2ee;color:#222}}
 .g{{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}}
@@ -153,6 +183,8 @@ background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 @media (forced-colors:active){{#sort{{appearance:auto;background:none;padding-right:8px}}}}
 body[data-f=p] .c:not([data-o=p]),body[data-f=l] .c:not([data-o=l]),body[data-f=s] .c:not([data-o=s]){{display:none}}
 </style>
+</head>
+<body>
 <h1>{len(hits)} tavlor med kortsida ≥ {args.min:g} cm</h1>
 <p>{len(items)} objekt genomsökta, {no_dims} saknade läsbara mått. Måtten kan avse ramen.</p>
 <p id="f"><button data-f="">Alla</button> <button data-f="p">Stående</button>
@@ -197,7 +229,9 @@ cards.forEach(c=>{{
   }};
   i.src=c.dataset.t;
 }});
-</script>""",
+</script>
+</body>
+</html>""",
         encoding="utf-8",
     )
     print(f"{len(hits)} träffar av {len(items)} ({no_dims} utan mått) → {args.out}")
