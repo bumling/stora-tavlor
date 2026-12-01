@@ -99,9 +99,12 @@ def main():
         cur = it["currency"]
         bids = it["bids"]
         if bids:
-            price_label, price = f"Bud ({len(bids)})", money(bids[0]["amount"], cur)
+            amount = bids[0]["amount"]
+            price_label = f"Bud ({len(bids)})"
         else:
-            price_label, price = "Utrop", money(it["starting_bid_amount"], cur)
+            amount = it["starting_bid_amount"]
+            price_label = "Utrop"
+        price = money(amount, cur)
         end = datetime.fromtimestamp(it["ends_at"], stockholm)
         today = now <= end and end.date() == now.date()
         card_class = "c ends-today" if today else "c"
@@ -115,6 +118,7 @@ def main():
         cards.append(
             f'<article class="{card_class}" data-id="{listing_id}" data-o="{orientation(a, b)}" data-t="{html.escape(thumb)}"'
             f' data-area="{a * b}" data-short="{short}" data-end="{end.timestamp()}"'
+            f' data-price="{html.escape(str(amount)) if amount else ""}" data-currency="{html.escape(cur)}"'
             f'><a class="listing" href="{html.escape(listing_url)}" target="_blank" rel="noopener">'
             f'<div class="img"><img loading="lazy" src="{html.escape(img)}">'
             f"<em>{long_:g} × {short:g} cm</em></div>"
@@ -220,15 +224,26 @@ body[data-f=p] .g > .c:not([data-o=p]),body[data-f=l] .g > .c:not([data-o=l]),bo
   <option value="short">Längst kortsida först</option>
   <option value="end">Slutar tidigast</option>
   <option value="end-desc">Slutar senast</option>
+  <option value="price">Lägsta pris per valuta</option>
+  <option value="price-desc">Högsta pris per valuta</option>
 </select></label>
 <div class="g">{''.join(cards)}</div>
 <script>
 const cards=[...document.querySelectorAll('.c')],btns=[...document.querySelectorAll('#f button')];
 const grid=document.querySelector('.g'),sort=document.querySelector('#sort');
+function comparePrice(a,b,direction){{
+  if (!a.dataset.price || !b.dataset.price) {{
+    return Number(!a.dataset.price) - Number(!b.dataset.price);
+  }}
+  const currencyOrder = a.dataset.currency.localeCompare(b.dataset.currency, 'sv');
+  return currencyOrder || direction * (Number(a.dataset.price) - Number(b.dataset.price));
+}}
 const comparisons={{
   area:(a,b)=>Number(b.dataset.area)-Number(a.dataset.area),
   short:(a,b)=>Number(b.dataset.short)-Number(a.dataset.short),
   end:(a,b)=>Number(a.dataset.end)-Number(b.dataset.end),
+  price:(a,b)=>comparePrice(a,b,1),
+  'price-desc':(a,b)=>comparePrice(a,b,-1),
   'end-desc':(a,b)=>Number(b.dataset.end)-Number(a.dataset.end),
 }};
 sort.addEventListener('change',()=>grid.append(...cards.slice().sort(comparisons[sort.value])));
