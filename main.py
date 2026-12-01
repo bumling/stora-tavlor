@@ -168,7 +168,7 @@ body{{font:14px system-ui;margin:16px;background:#f4f2ee;color:#222}}
 .favorite{{position:absolute;top:8px;right:8px;width:40px;height:40px;padding:0;font-size:23px;background:#fff;color:#222}}
 .favorite[aria-pressed=true]{{color:#a62339;border-color:#a62339}}
 #favorites{{box-sizing:border-box;width:min(860px,calc(100% - 24px));max-height:85vh;border:0;border-radius:12px;padding:16px;background:#f4f2ee;color:#222;box-shadow:0 12px 40px #0004}}
-#favorites:has(#saved-list > li:only-child){{width:min(360px,calc(100% - 24px))}}
+#favorites:not(:has(#saved-list > li:nth-child(2))){{width:min(360px,calc(100% - 24px))}}
 #favorites::backdrop{{background:#2227}}
 #favorites header{{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}}
 #favorites h2{{margin:0}}
