@@ -74,6 +74,7 @@ def main():
     p.add_argument("--min", type=float, default=100, help="minsta kortsida i cm (default 100)")
     p.add_argument("--category", type=int, default=28, help="kategori-id (default 28 = måleri)")
     p.add_argument("--out", default="stora_tavlor.html")
+    p.add_argument("--no-open", action="store_true", help="öppna inte sidan i webbläsaren")
     args = p.parse_args()
 
     items = fetch(args.category)
@@ -175,7 +176,8 @@ cards.forEach(c=>{{
         encoding="utf-8",
     )
     print(f"{len(hits)} träffar av {len(items)} ({no_dims} utan mått) → {args.out}")
-    webbrowser.open(Path(args.out).resolve().as_uri())
+    if not args.no_open:
+        webbrowser.open(Path(args.out).resolve().as_uri())
 
 
 if __name__ == "__main__":
