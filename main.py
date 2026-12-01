@@ -112,6 +112,7 @@ def main():
         head, rest = m.groups() if m else (it["title"], "")
         cards.append(
             f'<a class="{card_class}" data-o="{orientation(a, b)}" data-t="{html.escape(thumb)}"'
+            f' data-area="{a * b}" data-short="{short}" data-end="{end.timestamp()}"'
             f' href="{html.escape(it["url"].replace("/en/", "/sv/"))}" target="_blank">'
             f'<div class="img"><img loading="lazy" src="{html.escape(img)}">'
             f"<em>{long_:g} × {short:g} cm</em></div>"
@@ -146,15 +147,32 @@ time{{white-space:nowrap}}
 .ends-today time{{background:#fef3c7;color:#78350f;border-radius:4px;padding:2px 6px;font-weight:700}}
 button{{font:inherit;padding:6px 12px;border:1px solid #bbb;border-radius:16px;background:#fff;cursor:pointer}}
 button.on{{background:#222;color:#fff;border-color:#222}}
+label[for=sort]{{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px}}
+select{{font:inherit;padding:5px 8px;border:1px solid #bbb;border-radius:6px;background:#fff;color:inherit}}
 body[data-f=p] .c:not([data-o=p]),body[data-f=l] .c:not([data-o=l]),body[data-f=s] .c:not([data-o=s]){{display:none}}
 </style>
 <h1>{len(hits)} tavlor med kortsida ≥ {args.min:g} cm</h1>
-<p>{len(items)} objekt genomsökta, {no_dims} saknade läsbara mått. Störst först. Måtten kan avse ramen.</p>
+<p>{len(items)} objekt genomsökta, {no_dims} saknade läsbara mått. Måtten kan avse ramen.</p>
 <p id="f"><button data-f="">Alla</button> <button data-f="p">Stående</button>
 <button data-f="l">Liggande</button> <button data-f="s">Kvadratiska</button></p>
+<label for="sort">Sortera efter
+<select id="sort">
+  <option value="area">Störst yta först</option>
+  <option value="short">Längst kortsida först</option>
+  <option value="end">Slutar tidigast</option>
+  <option value="end-desc">Slutar senast</option>
+</select></label>
 <div class="g">{''.join(cards)}</div>
 <script>
 const cards=[...document.querySelectorAll('.c')],btns=[...document.querySelectorAll('#f button')];
+const grid=document.querySelector('.g'),sort=document.querySelector('#sort');
+const comparisons={{
+  area:(a,b)=>Number(b.dataset.area)-Number(a.dataset.area),
+  short:(a,b)=>Number(b.dataset.short)-Number(a.dataset.short),
+  end:(a,b)=>Number(a.dataset.end)-Number(b.dataset.end),
+  'end-desc':(a,b)=>Number(b.dataset.end)-Number(a.dataset.end),
+}};
+sort.addEventListener('change',()=>grid.append(...cards.slice().sort(comparisons[sort.value])));
 const labels=btns.map(b=>b.textContent);
 function show(f){{
   document.body.dataset.f=f;
