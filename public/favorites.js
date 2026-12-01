@@ -62,34 +62,52 @@
       const card = live.get(id);
       const item = card ? snapshot(card) : stored;
       const row = document.createElement('li');
+      row.className = 'c';
+      const url = https(item.url);
+      const content = document.createElement(url ? 'a' : 'div');
+      content.className = 'listing';
+      if (url) {
+        content.href = url;
+        content.target = '_blank';
+        content.rel = 'noopener';
+      }
+      const preview = document.createElement('div');
+      preview.className = 'img';
       const imageUrl = https(item.image);
       if (imageUrl) {
         const image = document.createElement('img');
         image.src = imageUrl;
         image.alt = '';
+        image.loading = 'lazy';
         image.addEventListener('error', () => image.remove(), {once: true});
-        row.append(image);
+        preview.append(image);
       }
+      const size = document.createElement('em');
+      size.textContent = item.size;
+      preview.append(size);
+
       const details = document.createElement('div');
-      const url = https(item.url);
-      const title = document.createElement(url ? 'a' : 'b');
+      details.className = 't';
+      const title = document.createElement('b');
       title.textContent = item.title;
-      if (url) {
-        title.href = url;
-        title.target = '_blank';
-        title.rel = 'noopener';
-      }
+      details.append(title);
       const close = new Date(item.ends);
       const date = new Intl.DateTimeFormat('sv-SE', {
         dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Stockholm',
       }).format(close);
-      const info = document.createElement('p');
+      const info = document.createElement('small');
       const state = close <= new Date() ? 'Auktionen har avslutats' :
         card ? 'Pågående auktion' : 'Saknas i aktuella listan';
-      info.textContent = `${item.size} · ${state} · ${date}`;
-      details.append(title, info);
+      const time = document.createElement('time');
+      time.dateTime = item.ends;
+      time.textContent = date;
+      info.append(state, time);
+      content.append(preview, details, info);
       const remove = document.createElement('button');
-      remove.textContent = 'Ta bort';
+      remove.className = 'favorite';
+      remove.textContent = '♥';
+      remove.title = 'Ta bort favorit';
+      remove.setAttribute('aria-pressed', 'true');
       remove.setAttribute('aria-label', `Ta bort ${item.title} från favoriter`);
       remove.addEventListener('click', () => {
         const updated = read();
@@ -99,7 +117,7 @@
           (list.querySelector('button') || dialog.querySelector('form button')).focus();
         }
       });
-      row.append(details, remove);
+      row.append(content, remove);
       list.append(row);
     }
   }

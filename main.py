@@ -167,14 +167,16 @@ body{{font:14px system-ui;margin:16px;background:#f4f2ee;color:#222}}
 .listing{{display:flex;flex-direction:column;flex:1;text-decoration:none;color:inherit}}
 .favorite{{position:absolute;top:8px;right:8px;width:40px;height:40px;padding:0;font-size:23px;background:#fff;color:#222}}
 .favorite[aria-pressed=true]{{color:#a62339;border-color:#a62339}}
-#favorites{{width:min(620px,calc(100% - 48px));max-height:80vh;border:0;border-radius:12px;padding:16px}}
-#favorites::backdrop{{background:#0007}}
-#favorites header{{display:flex;justify-content:space-between;align-items:center;gap:12px}}
-#saved-list{{padding:0;list-style:none}}
-#saved-list li{{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #ddd}}
-#saved-list li div{{flex:1;min-width:0;overflow-wrap:anywhere}}
-#saved-list img{{width:56px;height:56px;object-fit:contain;background:#f4f2ee}}
-#saved-list p{{margin:4px 0 0}}
+#favorites{{box-sizing:border-box;width:min(860px,calc(100% - 24px));max-height:85vh;border:0;border-radius:12px;padding:16px;background:#f4f2ee;color:#222;box-shadow:0 12px 40px #0004}}
+#favorites::backdrop{{background:#2227}}
+#favorites header{{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}}
+#favorites h2{{margin:0}}
+#favorites :focus-visible{{outline:2px solid #253831;outline-offset:2px}}
+#saved-list{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin:0;padding:0;list-style:none}}
+#saved-list .img{{min-height:180px}}
+#saved-list .img img{{height:180px}}
+#saved-list small{{flex-wrap:wrap}}
+#saved-list .t b{{overflow-wrap:anywhere;-webkit-line-clamp:3}}
 .c:hover{{box-shadow:0 4px 14px #0003}}
 .img{{position:relative;background:#e9e6e0}}
 .img img{{display:block;width:100%;height:230px;object-fit:contain}}
@@ -197,7 +199,7 @@ label[for=sort]{{display:inline-flex;align-items:center;gap:8px;margin-bottom:12
 #sort{{appearance:none;font:inherit;padding:5px 30px 5px 8px;border:1px solid #bbb;border-radius:6px;color:inherit;
 background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23555' stroke-width='1.5'/%3E%3C/svg%3E") right 10px center / 12px 8px no-repeat}}
 @media (forced-colors:active){{#sort{{appearance:auto;background:none;padding-right:8px}}}}
-body[data-f=p] .c:not([data-o=p]),body[data-f=l] .c:not([data-o=l]),body[data-f=s] .c:not([data-o=s]){{display:none}}
+body[data-f=p] .g > .c:not([data-o=p]),body[data-f=l] .g > .c:not([data-o=l]),body[data-f=s] .g > .c:not([data-o=s]){{display:none}}
 </style>
 </head>
 <body>
