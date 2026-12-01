@@ -18,6 +18,7 @@ import urllib.request
 import webbrowser
 from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 API = "https://auctionet.com/api/v2/items.json?category_id={cat}&per_page=200&page={page}"
 # "100 x 120", "100x120 cm", "100 × 120 mm", "100,5 x 120"
@@ -88,7 +89,8 @@ def main():
             hits.append((dims, it))
     hits.sort(key=lambda h: h[0][0] * h[0][1], reverse=True)
 
-    now = datetime.now()
+    stockholm = ZoneInfo("Europe/Stockholm")
+    now = datetime.now(stockholm)
     cards = []
     for (a, b), it in hits:
         short, long_ = sorted((a, b))
@@ -100,21 +102,23 @@ def main():
             price_label, price = f"Bud ({len(bids)})", money(bids[0]["amount"], cur)
         else:
             price_label, price = "Utrop", money(it["starting_bid_amount"], cur)
-        end = datetime.fromtimestamp(it["ends_at"])
-        soon = " soon" if (end - now).total_seconds() < 86400 else ""
+        end = datetime.fromtimestamp(it["ends_at"], stockholm)
+        today = now <= end and end.date() == now.date()
+        card_class = "c ends-today" if today else "c"
         ends = f"{end.day} {MONTHS[end.month - 1]} {end:%H:%M}"
+        end_label = f"Slutar idag {end:%H:%M}" if today else f"Slutar {ends}"
         # "KONSTNÄR (1900-1980). Titel, teknik." -> konstnär + resten
         m = re.match(r"^(.*?(?:\w{3,}|\)))\.\s+(.+)$", it["title"])
         head, rest = m.groups() if m else (it["title"], "")
         cards.append(
-            f'<a class="c" data-o="{orientation(a, b)}" data-t="{html.escape(thumb)}"'
+            f'<a class="{card_class}" data-o="{orientation(a, b)}" data-t="{html.escape(thumb)}"'
             f' href="{html.escape(it["url"].replace("/en/", "/sv/"))}" target="_blank">'
             f'<div class="img"><img loading="lazy" src="{html.escape(img)}">'
             f"<em>{long_:g} × {short:g} cm</em></div>"
             f'<div class="t"><b>{html.escape(head)}</b><span>{html.escape(rest)}</span></div>'
             f"<dl><div><dt>{price_label}</dt><dd>{price}</dd></div>"
             f"<div><dt>Värdering</dt><dd>{money(it['estimate'], cur)}</dd></div></dl>"
-            f'<small><span>{html.escape(it["house"])}</span><time class="{soon}">Slutar {ends}</time></small></a>'
+            f'<small><span>{html.escape(it["house"])}</span><time datetime="{end.isoformat()}">{end_label}</time></small></a>'
         )
 
     Path(args.out).write_text(
@@ -138,7 +142,8 @@ dd{{margin:2px 0 0;font-size:15px;font-weight:600;font-variant-numeric:tabular-n
 small{{display:flex;justify-content:space-between;gap:8px;color:#777;padding:7px 12px 9px;border-top:1px solid #eee}}
 small span{{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 time{{white-space:nowrap}}
-time.soon{{color:#c0392b;font-weight:600}}
+.c.ends-today{{outline:2px solid #b45309;outline-offset:-2px}}
+.ends-today time{{background:#fef3c7;color:#78350f;border-radius:4px;padding:2px 6px;font-weight:700}}
 button{{font:inherit;padding:6px 12px;border:1px solid #bbb;border-radius:16px;background:#fff;cursor:pointer}}
 button.on{{background:#222;color:#fff;border-color:#222}}
 body[data-f=p] .c:not([data-o=p]),body[data-f=l] .c:not([data-o=l]),body[data-f=s] .c:not([data-o=s]){{display:none}}
