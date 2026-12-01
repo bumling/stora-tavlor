@@ -148,7 +148,9 @@ time{{white-space:nowrap}}
 button{{font:inherit;padding:6px 12px;border:1px solid #bbb;border-radius:16px;background:#fff;cursor:pointer}}
 button.on{{background:#222;color:#fff;border-color:#222}}
 label[for=sort]{{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px}}
-select{{font:inherit;padding:5px 8px;border:1px solid #bbb;border-radius:6px;background:#fff;color:inherit}}
+#sort{{appearance:none;font:inherit;padding:5px 30px 5px 8px;border:1px solid #bbb;border-radius:6px;color:inherit;
+background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23555' stroke-width='1.5'/%3E%3C/svg%3E") right 10px center / 12px 8px no-repeat}}
+@media (forced-colors:active){{#sort{{appearance:auto;background:none;padding-right:8px}}}}
 body[data-f=p] .c:not([data-o=p]),body[data-f=l] .c:not([data-o=l]),body[data-f=s] .c:not([data-o=s]){{display:none}}
 </style>
 <h1>{len(hits)} tavlor med kortsida ≥ {args.min:g} cm</h1>
