@@ -106,6 +106,8 @@ def main():
             price_label = "Utrop"
         price = money(amount, cur)
         estimate = it["estimate"]
+        area_m2 = a * b / 10_000
+        price_per_m2 = amount / area_m2 if amount and area_m2 > 0 else ""
         value_ratio = amount / estimate if amount and estimate and estimate > 0 else ""
         end = datetime.fromtimestamp(it["ends_at"], stockholm)
         today = now <= end and end.date() == now.date()
@@ -121,7 +123,7 @@ def main():
             f'<article class="{card_class}" data-id="{listing_id}" data-o="{orientation(a, b)}" data-t="{html.escape(thumb)}"'
             f' data-area="{a * b}" data-short="{short}" data-end="{end.timestamp()}"'
             f' data-price="{html.escape(str(amount)) if amount else ""}" data-currency="{html.escape(cur)}"'
-            f' data-estimate="{estimate or ""}" data-value="{value_ratio}"'
+            f' data-estimate="{estimate or ""}" data-value="{value_ratio}" data-price-per-m2="{price_per_m2}"'
             f'><a class="listing" href="{html.escape(listing_url)}" target="_blank" rel="noopener">'
             f'<div class="img"><img loading="lazy" src="{html.escape(img)}">'
             f"<em>{long_:g} × {short:g} cm</em></div>"
@@ -232,6 +234,7 @@ body[data-f=p] .g > .c:not([data-o=p]),body[data-f=l] .g > .c:not([data-o=l]),bo
   <option value="estimate">Lägsta värdering per valuta</option>
   <option value="estimate-desc">Högsta värdering per valuta</option>
   <option value="value">Bäst värde (pris / värdering)</option>
+  <option value="price-per-m2">Lägsta pris per m² och valuta</option>
 </select></label>
 <div class="g">{''.join(cards)}</div>
 <script>
@@ -251,6 +254,7 @@ const comparisons={{
   'price-desc':(a,b)=>compareAmount(a,b,'price',-1),
   estimate:(a,b)=>compareAmount(a,b,'estimate',1),
   'estimate-desc':(a,b)=>compareAmount(a,b,'estimate',-1),
+  'price-per-m2':(a,b)=>compareAmount(a,b,'pricePerM2',1),
   value:(a,b)=>compareAmount(a,b,'value',1,false),
   'end-desc':(a,b)=>Number(b.dataset.end)-Number(a.dataset.end),
 }};
