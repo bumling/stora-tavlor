@@ -105,6 +105,8 @@ def main():
             amount = it["starting_bid_amount"]
             price_label = "Utrop"
         price = money(amount, cur)
+        estimate = it["estimate"]
+        value_ratio = amount / estimate if amount and estimate and estimate > 0 else ""
         end = datetime.fromtimestamp(it["ends_at"], stockholm)
         today = now <= end and end.date() == now.date()
         card_class = "c ends-today" if today else "c"
@@ -119,12 +121,13 @@ def main():
             f'<article class="{card_class}" data-id="{listing_id}" data-o="{orientation(a, b)}" data-t="{html.escape(thumb)}"'
             f' data-area="{a * b}" data-short="{short}" data-end="{end.timestamp()}"'
             f' data-price="{html.escape(str(amount)) if amount else ""}" data-currency="{html.escape(cur)}"'
+            f' data-estimate="{estimate or ""}" data-value="{value_ratio}"'
             f'><a class="listing" href="{html.escape(listing_url)}" target="_blank" rel="noopener">'
             f'<div class="img"><img loading="lazy" src="{html.escape(img)}">'
             f"<em>{long_:g} × {short:g} cm</em></div>"
             f'<div class="t"><b>{html.escape(head)}</b><span>{html.escape(rest)}</span></div>'
             f"<dl><div><dt>{price_label}</dt><dd>{price}</dd></div>"
-            f"<div><dt>Värdering</dt><dd>{money(it['estimate'], cur)}</dd></div></dl>"
+            f"<div><dt>Värdering</dt><dd>{money(estimate, cur)}</dd></div></dl>"
             f'<small><span>{html.escape(it["house"])}</span><time datetime="{end.isoformat()}">{end_label}</time></small></a>'
             '<button type="button" class="favorite" aria-label="Favorit" aria-pressed="false">♡</button></article>'
         )
@@ -226,24 +229,29 @@ body[data-f=p] .g > .c:not([data-o=p]),body[data-f=l] .g > .c:not([data-o=l]),bo
   <option value="end-desc">Slutar senast</option>
   <option value="price">Lägsta pris per valuta</option>
   <option value="price-desc">Högsta pris per valuta</option>
+  <option value="estimate">Lägsta värdering per valuta</option>
+  <option value="estimate-desc">Högsta värdering per valuta</option>
+  <option value="value">Bäst värde (pris / värdering)</option>
 </select></label>
 <div class="g">{''.join(cards)}</div>
 <script>
 const cards=[...document.querySelectorAll('.c')],btns=[...document.querySelectorAll('#f button')];
 const grid=document.querySelector('.g'),sort=document.querySelector('#sort');
-function comparePrice(a,b,direction){{
-  if (!a.dataset.price || !b.dataset.price) {{
-    return Number(!a.dataset.price) - Number(!b.dataset.price);
-  }}
-  const currencyOrder = a.dataset.currency.localeCompare(b.dataset.currency, 'sv');
-  return currencyOrder || direction * (Number(a.dataset.price) - Number(b.dataset.price));
+function compareAmount(a, b, field, direction, groupByCurrency = true){{
+  const left = a.dataset[field], right = b.dataset[field];
+  if (!left || !right) return Number(!left) - Number(!right);
+  const currencyOrder = groupByCurrency ? a.dataset.currency.localeCompare(b.dataset.currency, 'sv') : 0;
+  return currencyOrder || direction * (Number(left) - Number(right));
 }}
 const comparisons={{
   area:(a,b)=>Number(b.dataset.area)-Number(a.dataset.area),
   short:(a,b)=>Number(b.dataset.short)-Number(a.dataset.short),
   end:(a,b)=>Number(a.dataset.end)-Number(b.dataset.end),
-  price:(a,b)=>comparePrice(a,b,1),
-  'price-desc':(a,b)=>comparePrice(a,b,-1),
+  price:(a,b)=>compareAmount(a,b,'price',1),
+  'price-desc':(a,b)=>compareAmount(a,b,'price',-1),
+  estimate:(a,b)=>compareAmount(a,b,'estimate',1),
+  'estimate-desc':(a,b)=>compareAmount(a,b,'estimate',-1),
+  value:(a,b)=>compareAmount(a,b,'value',1,false),
   'end-desc':(a,b)=>Number(b.dataset.end)-Number(a.dataset.end),
 }};
 sort.addEventListener('change',()=>grid.append(...cards.slice().sort(comparisons[sort.value])));
